@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Порівняння країн{% endblock %}
+{% block content %}
+<h1>Порівняння двох країн</h1>
+
+{% if countries %}
+<form class="filters" method="get">
+    <div>
+        <label for="a">Країна 1</label>
+        <select id="a" name="a">
+            {% for c in countries %}
+                <option value="{{ c.code }}" {% if c.code == (a or "UKR") %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="b">Країна 2</label>
+        <select id="b" name="b">
+            {% for c in countries %}
+                <option value="{{ c.code }}" {% if c.code == (b or "POL") %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn">Порівняти</button>
+</form>
+{% endif %}
+
+{% if error %}
+    <p class="msg error" role="alert">{{ error }}</p>
+{% endif %}
+
+{% if first %}
+    <section class="card" style="margin-bottom: 16px">
+        <h2>ВВП на одну людину, $</h2>
+        <div class="legend">
+            <span><i class="mark-a"></i>{{ first.name }}</span>
+            <span><i class="mark-b"></i>{{ second.name }}</span>
+        </div>
+        <svg class="chart" viewBox="-10 -10 680 260" role="img"
+             aria-label="Графік ВВП на одну людину: {{ first.name }} і {{ second.name }}">
+            <line x1="0" y1="220" x2="640" y2="220" class="axis"/>
+            <polyline points="{{ points_a }}" class="line"/>
+            <polyline points="{{ points_b }}" class="line second"/>
+            {% set last_a = points_a.split(" ")[-1].split(",") %}
+            {% set last_b = points_b.split(" ")[-1].split(",") %}
+            <text x="{{ last_a[0]|float - 60 }}" y="{{ last_a[1]|float - 14 }}" class="value">${{ data_a.gdp.value|num }}</text>
+            <text x="{{ last_b[0]|float - 60 }}" y="{{ last_b[1]|float - 14 }}" class="value">${{ data_b.gdp.value|num }}</text>
+            <text x="0" y="242">2004</text>
+            <text x="300" y="242">2014</text>
+            <text x="600" y="242">2024</text>
+        </svg>
+    </section>
+
+    <div class="table-box card">
+    <table>
+        <tr><th>Показник</th><th>{{ first.name }}</th><th>{{ second.name }}</th></tr>
+        {% for key, item in data_a.items() %}
+            <tr>
+                <td>{{ item.label }}</td>
+                <td>{{ item.value|num(0 if key in ["population", "gdp"] else 1) }}</td>
+                <td>{{ data_b[key].value|num(0 if key in ["population", "gdp"] else 1) }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+    </div>
+{% endif %}
+{% endblock %}

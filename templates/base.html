@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Досьє країни{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        // Тема зберігається в браузері, щоб не скидалась після переходу на іншу сторінку
+        if (localStorage.getItem("theme") === "dark") {
+            document.documentElement.dataset.theme = "dark";
+        }
+    </script>
+</head>
+<body>
+    <a class="skip" href="#main">Перейти до змісту</a>
+    <header>
+        <div class="wrap header-row">
+            <a class="logo" href="{{ url_for('index') }}">Досьє країни</a>
+            <nav>
+                <a href="{{ url_for('index') }}">Пошук</a>
+                <a href="{{ url_for('saved') }}">Мої країни</a>
+                <a href="{{ url_for('compare') }}">Порівняння</a>
+                <button type="button" class="theme-btn" id="theme-btn">Темна тема</button>
+            </nav>
+        </div>
+    </header>
+    <main id="main" class="wrap">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="wrap">Дані: World Bank Indicators API · Раковський Д. О., група 302</footer>
+    <script>
+        const btn = document.getElementById("theme-btn");
+        function showLabel() {
+            const dark = document.documentElement.dataset.theme === "dark";
+            btn.textContent = dark ? "Світла тема" : "Темна тема";
+        }
+        btn.addEventListener("click", function () {
+            const dark = document.documentElement.dataset.theme === "dark";
+            document.documentElement.dataset.theme = dark ? "light" : "dark";
+            localStorage.setItem("theme", dark ? "light" : "dark");
+            showLabel();
+        });
+        showLabel();
+    </script>
+</body>
+</html>

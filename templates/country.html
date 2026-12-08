@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ info.name if info else "Помилка" }} – Досьє країни{% endblock %}
+{% block content %}
+{% if info %}
+    <section class="country-head">
+        <div class="flag-name">
+            <img class="flag" src="https://flagcdn.com/w160/{{ info.iso2 }}.png" alt="Прапор: {{ info.name }}" width="96">
+            <div>
+                <h1>{{ info.name }}</h1>
+                <div class="muted">{{ info.region }} · столиця: {{ info.capital }} · код: {{ info.code }}</div>
+            </div>
+        </div>
+        {% if saved %}
+            <a class="btn outline" href="{{ url_for('saved') }}">Вже в моїх країнах</a>
+        {% elif data %}
+            <form method="post" action="{{ url_for('save', code=info.code) }}">
+                <button type="submit" class="btn outline">Зберегти в мої країни</button>
+            </form>
+        {% endif %}
+    </section>
+{% endif %}
+
+{% if error %}
+    <p class="msg error" role="alert">{{ error }}</p>
+    <p><a href="{{ url_for('index') }}">Повернутися до пошуку</a></p>
+{% endif %}
+
+{% if data %}
+    <section class="cards" aria-label="Основні показники">
+        {% for key, item in data.items() %}
+            <div class="card">
+                <div class="muted">{{ item.label }}</div>
+                <div class="big">
+                    {% if item.value is none %}немає даних
+                    {% elif key == "population" %}{{ item.value|num }}
+                    {% elif key == "gdp" %}${{ item.value|num }}
+                    {% elif key == "inflation" %}{{ item.value|num(1) }}%
+                    {% else %}{{ item.value|num(1) }} р.{% endif %}
+                </div>
+                <div class="small">
+                    {% if item.year %}{{ item.year }} рік{% endif %}
+                    {% if item.change is not none %}
+                        · {% if item.change > 0 %}зросло{% elif item.change < 0 %}знизилось{% else %}без змін{% endif %}
+                        на {{ item.change|abs|num(1) }}%
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </section>
+
+    <section class="card">
+        <h2>ВВП на одну людину, $ ({{ gdp[0].year if gdp else "" }}–{{ gdp[-1].year if gdp else "" }})</h2>
+        {% if points %}
+            <svg class="chart" viewBox="-10 -10 680 260" role="img"
+                 aria-label="ВВП на одну людину: з {{ gdp[0].value|num }} $ у {{ gdp[0].year }} році до {{ gdp[-1].value|num }} $ у {{ gdp[-1].year }} році">
+                <line x1="0" y1="220" x2="640" y2="220" class="axis"/>
+                <polyline points="{{ points }}" class="line"/>
+                {% set first = points.split(" ")[0].split(",") %}
+                {% set last = points.split(" ")[-1].split(",") %}
+                <text x="{{ first[0] }}" y="{{ first[1]|float + 30 }}" class="value">${{ gdp[0].value|num }}</text>
+                <text x="{{ last[0]|float - 60 }}" y="{{ last[1]|float - 14 }}" class="value">${{ gdp[-1].value|num }}</text>
+                <text x="0" y="242">2004</text>
+                <text x="300" y="242">2014</text>
+                <text x="600" y="242">2024</text>
+            </svg>
+            <details>
+                <summary>Показати таблицею</summary>
+                <table>
+                    <tr><th>Рік</th><th>ВВП на одну людину, $</th></tr>
+                    {% for item in gdp %}
+                        <tr><td>{{ item.year }}</td><td>{{ item.value|num }}</td></tr>
+                    {% endfor %}
+                </table>
+            </details>
+        {% else %}
+            <p class="msg warn">Світовий банк не має даних про ВВП цієї країни.</p>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

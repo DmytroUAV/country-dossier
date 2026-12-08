@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Редагування – {{ item.name }}{% endblock %}
+{% block content %}
+<h1>Редагування: {{ item.name }}</h1>
+
+{% if error %}
+    <p class="msg error" role="alert">{{ error }}</p>
+{% endif %}
+
+<form class="edit" method="post">
+    <label for="name">Назва</label>
+    <input id="name" name="name" value="{{ item.name }}" required>
+
+    <label for="note">Нотатка</label>
+    <textarea id="note" name="note" rows="4" maxlength="300">{{ item.note }}</textarea>
+    <div class="hint">Наприклад: «хочу поїхати», «порівняти з Україною». До 300 символів.</div>
+
+    <div class="row">
+        <button type="submit" class="btn">Зберегти</button>
+        <a class="btn outline" href="{{ url_for('saved') }}">Скасувати</a>
+    </div>
+</form>
+{% endblock %}

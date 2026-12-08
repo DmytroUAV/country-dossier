@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Мої країни{% endblock %}
+{% block content %}
+<h1>Мої країни</h1>
+
+{% if msg %}
+    <p class="msg ok" role="status">{{ msg }}</p>
+{% endif %}
+
+{% if stats.total %}
+    <section class="cards" aria-label="Статистика">
+        <div class="card"><div class="muted">Збережено країн</div><div class="big">{{ stats.total }}</div></div>
+        <div class="card"><div class="muted">Середній ВВП на людину</div><div class="big">${{ stats.avg_gdp|num }}</div></div>
+        <div class="card"><div class="muted">Середня тривалість життя</div><div class="big">{{ stats.avg_life|num(1) }} р.</div></div>
+    </section>
+{% endif %}
+
+<form class="filters" method="get">
+    <div>
+        <label for="q">Назва або код</label>
+        <input id="q" name="q" value="{{ q }}">
+    </div>
+    <div>
+        <label for="region">Регіон</label>
+        <select id="region" name="region">
+            <option value="">Усі регіони</option>
+            {% for r in regions %}
+                <option value="{{ r }}" {% if r == region %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="sort">Сортування</label>
+        <select id="sort" name="sort">
+            <option value="name" {% if sort == "name" %}selected{% endif %}>за назвою</option>
+            <option value="population" {% if sort == "population" %}selected{% endif %}>за населенням</option>
+            <option value="gdp" {% if sort == "gdp" %}selected{% endif %}>за ВВП на людину</option>
+            <option value="life" {% if sort == "life" %}selected{% endif %}>за тривалістю життя</option>
+            <option value="saved" {% if sort == "saved" %}selected{% endif %}>спочатку нові</option>
+        </select>
+    </div>
+    <button type="submit" class="btn">Показати</button>
+</form>
+
+{% if countries %}
+    <div class="table-box">
+    <table>
+        <tr>
+            <th>Країна</th><th>Регіон</th><th>Населення</th><th>ВВП на людину, $</th>
+            <th>Інфляція, %</th><th>Тривалість життя</th><th>Нотатка</th><th>Дії</th>
+        </tr>
+        {% for c in countries %}
+            <tr>
+                <td><a href="{{ url_for('country', code=c.code) }}">{{ c.name }}</a></td>
+                <td>{{ c.region or "—" }}</td>
+                <td class="n">{{ c.population|num }}</td>
+                <td class="n">{{ c.gdp|num }}</td>
+                <td>{{ c.inflation|num(1) }}</td>
+                <td>{{ c.life|num(1) }}</td>
+                <td>{{ c.note }}</td>
+                <td>
+                    <div class="actions">
+                    <a class="btn small" href="{{ url_for('edit', country_id=c.id) }}">Змінити</a>
+                    <form method="post" action="{{ url_for('delete', country_id=c.id) }}">
+                        <button type="submit" class="btn small red">Видалити</button>
+                    </form>
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+    </div>
+{% elif q or region %}
+    <p class="msg warn">За цими умовами нічого не знайдено.</p>
+{% else %}
+    <p class="msg warn">Ще немає збережених країн. Знайдіть країну на сторінці <a href="{{ url_for('index') }}">Пошук</a>.</p>
+{% endif %}
+{% endblock %}

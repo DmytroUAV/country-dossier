@@ -1,0 +1,145 @@
+{
+  "info": {
+    "name": "СР Досьє країни REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 GET всі країни",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/countries"
+      }
+    },
+    {
+      "name": "02 GET пошук і сортування",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/countries?q=a&sort=gdp"
+      }
+    },
+    {
+      "name": "03 POST додати країну",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/countries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"CAN\",\n  \"name\": \"Canada\",\n  \"region\": \"Північна Америка\",\n  \"capital\": \"Ottawa\",\n  \"population\": 41288599,\n  \"gdp\": 53431,\n  \"life\": 81.7,\n  \"data_year\": 2023\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    pm.collectionVariables.set(\"new_id\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 POST неправильні дані (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/countries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\",\n  \"gdp\": \"багато\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "05 GET створена країна",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/countries/{{new_id}}"
+      }
+    },
+    {
+      "name": "06 PATCH змінити нотатку",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/countries/{{new_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"note\": \"Подивитися ВВП за 2024\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 GET після зміни",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/countries/{{new_id}}"
+      }
+    },
+    {
+      "name": "08 DELETE видалити",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/api/countries/{{new_id}}"
+      }
+    },
+    {
+      "name": "09 GET видалена країна (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/countries/{{new_id}}"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "new_id",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Пошук країни</h1>
+<p class="muted">Економічні та соціальні показники країн за даними Світового банку.</p>
+
+<form class="search" action="{{ url_for('search') }}" method="get">
+    <label for="country">Назва країни англійською</label>
+    <div class="row">
+        <input id="country" name="country" value="{{ query or '' }}" placeholder="Ukraine" required>
+        <button type="submit" class="btn">Знайти</button>
+    </div>
+    <div class="hint">Наприклад: Ukraine, Poland, Japan або код країни: UKR, PL</div>
+</form>
+
+{% if error %}
+    <p class="msg error" role="alert">{{ error }}</p>
+{% endif %}
+
+{% if found is defined %}
+    {% if found %}
+        <h2>Знайдено країн: {{ found|length }}</h2>
+        <ul class="list">
+            {% for c in found %}
+                <li>
+                    <img src="https://flagcdn.com/w40/{{ c.iso2 }}.png" alt="" width="40" height="27">
+                    <a href="{{ url_for('country', code=c.code) }}">{{ c.name }}</a>
+                    <span class="muted">{{ c.region }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="msg warn">За запитом «{{ query }}» нічого не знайдено. Перевірте назву.</p>
+    {% endif %}
+{% endif %}
+
+{% if history %}
+    <h2>Останні запити</h2>
+    <table>
+        <tr><th>Запит</th><th>Знайдено</th><th>Час</th></tr>
+        {% for h in history %}
+            <tr>
+                <td><a href="{{ url_for('search', country=h.query) }}">{{ h.query }}</a></td>
+                <td>{{ h.found }}</td>
+                <td>{{ h.searched_at }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endif %}
+{% endblock %}
